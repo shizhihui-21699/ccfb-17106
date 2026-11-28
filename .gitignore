@@ -16,3 +16,11 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# 构建产物
+build/
+cmake-build-*/
+out/
+*.o
+*.a
+compile_commands.json

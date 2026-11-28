@@ -1,0 +1,45 @@
+{
+  "_comment": "项目比较器登记清单。每新增一个传给 sort/heap/有序容器的比较器,必须同时更新本清单并在 tools/checker/registered_checks.cpp 注册随机化检查。audit_comparator_sites.py 会交叉核对。",
+  "comparators": [
+    {
+      "name": "sis::AlarmComparator",
+      "type": "new",
+      "header": "include/sis/alarm_comparator.hpp",
+      "source_file": "src/interlock_scheduler.cpp",
+      "used_by": ["include/sis/interlock_scheduler.hpp"],
+      "sites": ["std::sort"],
+      "registry_entry": "alarm_new",
+      "handles": ["runtime severity override", "tie by unique seq (stable equal-key order)"]
+    },
+    {
+      "name": "sis::PressureComparator",
+      "type": "new",
+      "header": "include/sis/pressure_comparator.hpp",
+      "source_file": "src/pressure_monitor.cpp",
+      "used_by": ["include/sis/pressure_monitor.hpp"],
+      "sites": ["std::set", "std::make_heap", "std::push_heap", "std::pop_heap"],
+      "registry_entry": "pressure_new_nan_last / pressure_new_nan_first",
+      "handles": ["NaN placement policy", "tie by unique seq"]
+    },
+    {
+      "name": "sis::legacy::AlarmComparator",
+      "type": "legacy-forbidden-in-production",
+      "header": "include/sis/legacy/legacy_comparators.hpp",
+      "source_file": "tests/test_legacy_repro.cpp",
+      "used_by": ["tests only", "tools/checker/registered_checks.cpp"],
+      "sites": ["std::sort (reproduction only)"],
+      "registry_entry": "alarm_legacy",
+      "known_defect": "operator<= violates irreflexivity; UB past 16-element threshold"
+    },
+    {
+      "name": "sis::legacy::PressureComparator",
+      "type": "legacy-forbidden-in-production",
+      "header": "include/sis/legacy/legacy_comparators.hpp",
+      "source_file": "tests/test_legacy_repro.cpp",
+      "used_by": ["tests only", "tools/checker/registered_checks.cpp"],
+      "sites": ["std::sort (reproduction only)"],
+      "registry_entry": "pressure_legacy",
+      "known_defect": "bare double compare; NaN breaks equivalence transitivity"
+    }
+  ]
+}
